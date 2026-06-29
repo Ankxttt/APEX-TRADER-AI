@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ApexTrader AI - Zero-Loss Stock Predictor & Portfolio Simulator</title>
+    
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation & Stock Screener -->
+        <aside class="sidebar">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-chart-line-up"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>ApexTrader <span class="badge-ai">AI</span></h1>
+                    <p>Simulated Wealth Intelligence</p>
+                </div>
+            </div>
+
+            <!-- Virtual Balance Card -->
+            <div class="balance-card">
+                <span class="balance-label">Simulated Portfolio Value</span>
+                <div class="balance-value" id="net-worth-value">$10,000.00</div>
+                <div class="balance-details">
+                    <div>
+                        <span class="detail-lbl">Available Cash</span>
+                        <span class="detail-val" id="cash-value">$10,000.00</span>
+                    </div>
+                    <div>
+                        <span class="detail-lbl">Total Gain/Loss</span>
+                        <span class="detail-val pos" id="total-gain-value">+$0.00 (0.00%)</span>
+                    </div>
+                </div>
+                <button class="btn btn-secondary btn-reset" id="reset-portfolio-btn">
+                    <i class="fa-solid fa-arrows-rotate"></i> Reset Virtual Funds
+                </button>
+            </div>
+
+            <!-- Stock List / Selector -->
+            <div class="screener-section">
+                <div class="section-title">
+                    <span>Market Watch</span>
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </div>
+                <div class="stock-list-search">
+                    <input type="text" id="stock-search" placeholder="Search ticker or company...">
+                </div>
+                <div class="stock-scroll-list" id="stock-watchlist">
+                    <!-- Loaded dynamically via JS -->
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Dashboard View -->
+        <main class="main-content">
+            <!-- Top Dashboard Bar -->
+            <header class="top-bar">
+                <div class="stock-header-info">
+                    <div class="stock-ticker-badge" id="header-ticker">TSLA</div>
+                    <div class="stock-meta">
+                        <h2 id="header-company-name">Tesla Inc.</h2>
+                        <div class="price-strip">
+                            <span class="current-price" id="header-price">$180.20</span>
+                            <span class="price-change pos" id="header-change">+$3.50 (+1.98%)</span>
+                            <span class="live-indicator"><span class="ping"></span>LIVE</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Technical Recommendation & Predictor Widget -->
+                <div class="bar-widgets">
+                    <div class="bar-widget recommendation-widget">
+                        <span class="widget-label">AI Consensus Signal</span>
+                        <div class="widget-value signal-buy" id="ai-consensus-signal">STRONG BUY</div>
+                        <span class="widget-sub" id="ai-consensus-confidence">Confidence: 87%</span>
+                    </div>
+                    <div class="bar-widget sentiment-widget">
+                        <span class="widget-label">Market News Sentiment</span>
+                        <div class="sentiment-meter-container">
+                            <div class="sentiment-bar">
+                                <div class="sentiment-fill" id="sentiment-fill-bar" style="width: 75%;"></div>
+                            </div>
+                            <div class="sentiment-labels">
+                                <span class="neg">Bearish</span>
+                                <span id="sentiment-percentage">75% Bullish</span>
+                                <span class="pos">Bullish</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Workspace Grid -->
+            <div class="dashboard-grid">
+                
+                <!-- Main Chart & Forecasting panel -->
+                <section class="grid-card chart-card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fa-solid fa-chart-area"></i>
+                            <span>Price Visualization & Predictor Engine</span>
+                        </div>
+                        <div class="chart-controls">
+                            <!-- Predictor Model Selector -->
+                            <div class="dropdown-wrapper">
+                                <label for="model-selector"><i class="fa-solid fa-brain"></i> Model: </label>
+                                <select id="model-selector">
+                                    <option value="monte_carlo">(Recommended) Monte Carlo Simulator</option>
+                                    <option value="polynomial">Polynomial Regression (Trend)</option>
+                                    <option value="ai_indicators">AI Technical Indicator Ensemble</option>
+                                </select>
+                            </div>
+                            
+                            <!-- Timeline Selector -->
+                            <div class="timeline-tabs" id="chart-timeline">
+                                <button class="time-tab" data-days="5">5D</button>
+                                <button class="time-tab" data-days="30">1M</button>
+                                <button class="time-tab active" data-days="90">3M</button>
+                                <button class="time-tab" data-days="180">6M</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <canvas id="mainStockChart"></canvas>
+                        
+                        <!-- Prediction overlay controls -->
+                        <div class="prediction-overlay-bar">
+                            <label class="switch-container">
+                                <input type="checkbox" id="toggle-prediction" checked>
+                                <span class="switch-slider"></span>
+                                <span class="switch-label">Enable Future AI Projection (15 Days)</span>
+                            </label>
+                            <span class="predictor-disclaimer">
+                                <i class="fa-solid fa-shield-halved"></i> Zero-loss training simulator active
+                            </span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Trading Desk Widget -->
+                <section class="grid-card trading-card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fa-solid fa-wallet"></i>
+                            <span>Zero-Loss Trading Desk</span>
+                        </div>
+                        <span class="badge badge-success">Simulated Funds</span>
+                    </div>
+                    
+                    <div class="trading-desk-body">
+                        <!-- Action Tab Buttons -->
+                        <div class="action-tabs">
+                            <button class="action-tab active" id="tab-buy">BUY</button>
+                            <button class="action-tab" id="tab-sell">SELL</button>
+                        </div>
+                        
+                        <div class="trading-form">
+                            <div class="form-row">
+                                <span class="lbl">Asset</span>
+                                <span class="val text-bold" id="trade-asset-symbol">TSLA</span>
+                            </div>
+                            <div class="form-row">
+                                <span class="lbl">Market Price</span>
+                                <span class="val text-bold" id="trade-asset-price">$180.20</span>
+                            </div>
+                            <div class="form-row input-row">
+                                <label for="trade-quantity" class="lbl">Quantity</label>
+                                <div class="quantity-input-wrapper">
+                                    <button class="qty-btn" id="qty-minus"><i class="fa-solid fa-minus"></i></button>
+                                    <input type="number" id="trade-quantity" value="1" min="1" step="1">
+                                    <button class="qty-btn" id="qty-plus"><i class="fa-solid fa-plus"></i></button>
+                                </div>
+                            </div>
+                            
+                            <!-- Preset Percentages -->
+                            <div class="percent-shortcuts">
+                                <button class="pct-btn" data-pct="0.10">10%</button>
+                                <button class="pct-btn" data-pct="0.25">25%</button>
+                                <button class="pct-btn" data-pct="0.50">50%</button>
+                                <button class="pct-btn" data-pct="1.00">MAX</button>
+                            </div>
+
+                            <div class="divider"></div>
+
+                            <div class="form-row total-row">
+                                <span class="lbl">Estimated Value</span>
+                                <span class="val value-highlight" id="trade-total-value">$180.20</span>
+                            </div>
+
+                            <div class="trading-disclaimer">
+                                <i class="fa-solid fa-circle-info"></i> Transactions are executed instantly using simulated funds with zero real capital risk. Perfect for practice!
+                            </div>
+
+                            <button class="btn btn-primary btn-block" id="execute-trade-btn">
+                                BUY TSLA (Simulated)
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Key Market Statistics -->
+                <section class="grid-card stats-card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fa-solid fa-circle-nodes"></i>
+                            <span>Key Statistics & Metrics</span>
+                        </div>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-box">
+                            <span class="stat-label">Market Cap</span>
+                            <span class="stat-val" id="stat-mcap">573.1B</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-label">P/E Ratio</span>
+                            <span class="stat-val" id="stat-pe">42.1</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-label">52W High</span>
+                            <span class="stat-val pos" id="stat-high">$299.29</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-label">52W Low</span>
+                            <span class="stat-val neg" id="stat-low">$138.80</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-label">Average Volume</span>
+                            <span class="stat-val" id="stat-volume">88.1M</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-label">Div Yield</span>
+                            <span class="stat-val" id="stat-yield">N/A</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Real-Time AI News & Sentiment Feed -->
+                <section class="grid-card news-card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fa-solid fa-newspaper"></i>
+                            <span>AI Sentiment News Feed</span>
+                        </div>
+                        <span class="badge-pulse">Live</span>
+                    </div>
+                    <div class="news-list" id="news-feed-list">
+                        <!-- Loaded dynamically via JS -->
+                    </div>
+                </section>
+
+                <!-- Portfolio Holdings Grid -->
+                <section class="grid-card holdings-card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fa-solid fa-briefcase"></i>
+                            <span>Your Portfolio Holdings</span>
+                        </div>
+                        <span class="holdings-summary-pill" id="holdings-summary-text">0 Assets Owned</span>
+                    </div>
+                    <div class="holdings-table-container">
+                        <table class="holdings-table">
+                            <thead>
+                                <tr>
+                                    <th>Asset</th>
+                                    <th>Holdings</th>
+                                    <th>Avg Cost</th>
+                                    <th>Current Price</th>
+                                    <th>Total Value</th>
+                                    <th>Total Return</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="portfolio-holdings-body">
+                                <!-- Loaded dynamically via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+                
+            </div>
+        </main>
+    </div>
+
+    <!-- Notification system toast container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Script loading -->
+    <script src="app.js"></script>
+</body>
+</html>

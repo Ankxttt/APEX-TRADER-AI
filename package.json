@@ -1,0 +1,13 @@
+{
+  "name": "stock-predictor",
+  "version": "1.0.0",
+  "description": "ApexTrader AI - Simulated Stock Trading Dashboard",
+  "main": "index.html",
+  "scripts": {
+    "dev": "npx http-server -p 3000"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  }
+}
